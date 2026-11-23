@@ -1,6 +1,6 @@
-# Panduga Maheswar Reddy · Portfolio
+# Chennaiahgari Peswika Bavagni · Portfolio
 
-Personal portfolio of an AI/GenAI engineer: React + Vite frontend (Vercel) and an Express API (Render) that powers the contact form and **Synapse**, a Gemini-backed assistant that answers questions about the portfolio.
+Personal portfolio of an AI/ML & Full-Stack Developer: React + Vite frontend (Vercel) and an Express API (Render) that powers the contact form and **Synapse**, a Gemini-backed assistant that answers questions about the portfolio.
 
 Live: https://port-folio-frontend-one.vercel.app/
 

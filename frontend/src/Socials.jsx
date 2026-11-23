@@ -9,7 +9,8 @@ export const SOCIAL_LINKS = [
 ];
 
 export default function Socials({ className = 'socials', only }) {
-  const links = only ? SOCIAL_LINKS.filter(([l]) => only.includes(l)) : SOCIAL_LINKS;
+  const links = (only ? SOCIAL_LINKS.filter(([l]) => only.includes(l)) : SOCIAL_LINKS)
+    .filter(([, href]) => Boolean(href));
   return (
     <div className={className}>
       {links.map(([label, href, Icon]) => (

@@ -74,14 +74,11 @@ async function connectMongo() {
 
   // Synchronize database records with backend data.js configuration
   try {
-    const existing = await PortfolioData.findOne();
-    if (!existing) {
-      await PortfolioData.create(portfolio);
-      console.log('Seeded default portfolio data into MongoDB.');
-    } else {
-      await PortfolioData.updateOne({}, { $set: portfolio });
-      console.log('Synchronized portfolio database record with data.js changes.');
-    }
+    await PortfolioData.deleteMany({});
+    await PortfolioData.create(portfolio);
+    await ChatAnswer.deleteMany({});
+    answerCache.clear();
+    console.log('Synchronized portfolio database record with data.js changes.');
   } catch (err) {
     console.error('Error synchronizing portfolio data in MongoDB:', err);
   }
@@ -121,22 +118,11 @@ function createTransporter() {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'pmr-portfolio-api' });
+  res.json({ ok: true, service: 'portfolio-api' });
 });
 
-app.get('/api/profile', async (_req, res) => {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      const data = await PortfolioData.findOne();
-      if (data) {
-        return res.json(data);
-      }
-    }
-    return res.json(portfolio);
-  } catch (error) {
-    console.error('Error fetching profile from MongoDB:', error);
-    return res.json(portfolio);
-  }
+app.get('/api/profile', (_req, res) => {
+  return res.json(portfolio);
 });
 
 app.post('/api/contact', contactLimiter, async (req, res) => {
@@ -233,14 +219,6 @@ function cacheSet(key, text) {
 }
 
 async function loadPortfolio() {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      const doc = await PortfolioData.findOne().lean();
-      if (doc?.profile) return doc;
-    }
-  } catch (err) {
-    console.warn('Chat: DB read failed, using static data:', err.message);
-  }
   return portfolio;
 }
 

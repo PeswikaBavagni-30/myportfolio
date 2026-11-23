@@ -25,9 +25,9 @@ const NAV = [
 ];
 
 const PRINCIPLES = [
-  ['Test what I build', 'Unit and integration tests, logging and clear documentation are part of the job, not something added at the end.'],
-  ['Let the numbers decide', 'I judge a model by measurable results such as accuracy, BLEU score and latency, so every improvement is real.'],
-  ['Build it with the team', 'I work closely with cross-functional teams to ship features, fix production issues and keep systems reliable and secure.'],
+  ['Test what I build', 'Unit testing, clean modular design, and clear documentation are integral parts of how I engineer software.'],
+  ['Let the numbers decide', 'I evaluate models rigorously using metrics like Accuracy, ROC-AUC, Precision, and Recall to ensure real-world generalization.'],
+  ['End-to-end execution', 'From data preprocessing and ML model architecture to scalable APIs and responsive UIs, I build complete solutions.'],
 ];
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
@@ -48,14 +48,21 @@ function SectionHead({ label, title, children }) {
 }
 
 function useTheme() {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
+  const [theme, setTheme] = useState(() => {
+    try {
+      localStorage.removeItem('theme'); // purge old template theme
+      const saved = localStorage.getItem('portfolio-theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch { /* ignore */ }
+    return 'light';
+  });
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#131416' : '#faf9f6');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#09090b' : '#ffffff');
   }, [theme]);
   const toggle = () => setTheme((t) => {
     const next = t === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('theme', next); } catch { /* ignore */ }
+    try { localStorage.setItem('portfolio-theme', next); } catch { /* ignore */ }
     return next;
   });
   return [theme, toggle];
@@ -236,30 +243,19 @@ function App() {
       <main id="main">
         <section className="hero" id="top">
           <div className="wrap">
-            <div className="hero-grid">
-              <div>
-                <p className="label">{profile.role} · {profile.location}</p>
-                <h1>{profile.name.split(' ').slice(0, -1).join(' ')} <span>{profile.name.split(' ').at(-1)}</span></h1>
-                <p className="hero-lede">{profile.headline}</p>
-                <p className="hero-now">
-                  <span className="status-dot" aria-hidden="true" />
-                  <span><strong>{profile.currentPosition}</strong> at <strong>{profile.currentCompany}</strong>. {profile.availability}.</span>
-                </p>
-                <div className="hero-actions">
-                  <a className="btn btn-primary" href="#work" onClick={navClick('work')}>See my work <ArrowRight size={17} /></a>
-                  <a className="btn btn-secondary" href="#ask" onClick={navClick('ask')}>Ask my assistant</a>
-                </div>
-                <Socials className="hero-social" only={['GitHub', 'LinkedIn', 'X']} />
+            <div className="hero-content">
+              <p className="label">{profile.role}</p>
+              <h1>{profile.name.split(' ').slice(0, -1).join(' ')} <span>{profile.name.split(' ').at(-1)}</span></h1>
+              <p className="hero-lede">{profile.headline}</p>
+              <p className="hero-now">
+                <span className="status-dot" aria-hidden="true" />
+                <span><strong>{profile.currentPosition}</strong> at <strong>{profile.currentCompany}</strong>. {profile.availability}.</span>
+              </p>
+              <div className="hero-actions">
+                <a className="btn btn-primary" href="#work" onClick={navClick('work')}>See my work <ArrowRight size={17} /></a>
+                <a className="btn btn-secondary" href="#ask" onClick={navClick('ask')}>Ask my assistant</a>
               </div>
-              <div className="portrait-wrap">
-                <figure className="portrait">
-                  <img src={profile.image} alt={`Portrait of ${profile.name}`} width="640" height="800" fetchpriority="high" decoding="async" />
-                </figure>
-                <div className="portrait-card">
-                  <span className="portrait-card-icon"><Briefcase size={16} aria-hidden="true" /></span>
-                  <span><small>Currently at</small>{profile.currentCompany}</span>
-                </div>
-              </div>
+              <Socials className="hero-social" only={['GitHub', 'LinkedIn']} />
             </div>
 
             <ul className="facts" aria-label="Highlights">
@@ -281,10 +277,10 @@ function App() {
                 {profile.about.map((para) => <p key={para}>{para}</p>)}
               </div>
               <dl className="meta-list">
-                <div><dt>Now</dt><dd>{profile.currentPosition}, {profile.currentCompany}</dd></div>
-                <div><dt>Education</dt><dd>B.Tech, Computer Science, IIIT Kottayam (2026)</dd></div>
-                <div><dt>Based in</dt><dd>{profile.location}</dd></div>
-                <div><dt>Focus</dt><dd>AI-driven workflows, LLM fine-tuning, RAG and agentic AI, scalable backends</dd></div>
+                <div><dt>Status</dt><dd>{profile.currentPosition}, {profile.currentCompany}</dd></div>
+                <div><dt>Degree</dt><dd>B.Tech, Computer Science & Engineering</dd></div>
+                <div><dt>CGPA</dt><dd>8.9 / 10</dd></div>
+                <div><dt>Focus</dt><dd>AI/ML, NLP (DeBERTa, BERT), Offline AI & Full-Stack</dd></div>
               </dl>
             </div>
           </div>
@@ -293,7 +289,7 @@ function App() {
         <section className="section section-alt" id="work" aria-labelledby="work-title">
           <div className="wrap">
             <SectionHead label="Selected work" title={<span id="work-title">Projects</span>}>
-              A mix of applied LLM work, data science and full-stack products. Click any project for details.
+              A mix of machine learning research, NLP systems, and full-stack applications. Click any project for details.
             </SectionHead>
             <div className="projects">
               {visibleProjects.map((project, index) => (
@@ -352,7 +348,7 @@ function App() {
         <section className="section section-alt" id="ask" aria-labelledby="ask-title">
           <div className="wrap">
             <SectionHead label="Ask AI" title={<span id="ask-title">Questions about my work?</span>}>
-              Chat with Synapse, my assistant. It answers in my words about my work, projects and skills, and it's happy to help with general questions too.
+              Chat with Synapse, my assistant. It answers in my words about my research, projects and skills, and it's happy to help with general questions too.
             </SectionHead>
             <div className="section-body reveal">
               <Assistant profile={profile} />

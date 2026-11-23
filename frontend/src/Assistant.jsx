@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp, RotateCcw, Square } from 'lucide-react';
 import { API_URL } from './config.js';
+import { portfolio } from './data.js';
+import { offlineAnswer, simulateStream } from './offlineChat.js';
 
-const STORE_KEY = 'synapse-chat-v2';
+const STORE_KEY = 'synapse-chat-v5';
 const QUESTIONS = [
-  'What do you do at Klystron Global?',
-  'What tech stack do you use at work?',
-  'Tell me about Next-Gen Governance',
   'Why should we hire you?',
-  'Which of your projects use LLMs?',
-  'What are you best at?',
-  'Can I see something live?',
+  'What are your key AI/ML skills?',
+  'Tell me about the Offline AI Workbench',
+  'Tell me about your research at NIT Warangal',
+  'Tell me about CivicLens',
+  'How is your coding standard?',
+  'How is your coding knowledge?',
+  'Tell me about Movie Recommender',
   'How can I reach you?',
 ];
 
@@ -123,7 +126,20 @@ async function streamChat({ message, history, signal, onToken }) {
 }
 
 function loadSaved() {
-  try { return JSON.parse(sessionStorage.getItem(STORE_KEY) || '[]'); } catch { return []; }
+  try {
+    sessionStorage.removeItem('synapse-chat-v2');
+    sessionStorage.removeItem('synapse-chat-v3');
+    sessionStorage.removeItem('synapse-chat-v4');
+    const raw = sessionStorage.getItem(STORE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const jsonStr = JSON.stringify(parsed);
+    if (jsonStr.includes('Klystron') || jsonStr.includes('LLaMA') || jsonStr.includes('Next-Gen') || jsonStr.includes('Governance') || jsonStr.includes('Mahesh')) {
+      sessionStorage.removeItem(STORE_KEY);
+      return [];
+    }
+    return parsed;
+  } catch { return []; }
 }
 
 export default function Assistant({ profile }) {
@@ -184,19 +200,34 @@ export default function Assistant({ profile }) {
       setMessages((prev) => [...prev.slice(0, -1), { role: 'model', text: acc.trim() || 'Sorry, I did not get a reply. Please try again.' }]);
     } catch (err) {
       cancelAnimationFrame(frame);
+      clearTimeout(slowTimer);
+      setSlow(false);
       const stopped = err.name === 'AbortError';
-      setMessages((prev) => [
-        ...prev.slice(0, -1),
-        stopped
-          ? { role: 'model', text: acc.trim() || 'Stopped.' }
-          : {
-              role: 'model',
-              error: true,
-              text: err.message && err.message !== 'offline' && err.message !== 'Failed to fetch'
-                ? err.message
-                : `I can't reach the server right now. You can email [${profile.email}](mailto:${profile.email}) instead.`,
-            },
-      ]);
+      if (stopped) {
+        setMessages((prev) => [...prev.slice(0, -1), { role: 'model', text: acc.trim() || 'Stopped.' }]);
+      } else if (!acc) {
+        // Fallback to offline assistant engine so the user always gets a rich, reliable response
+        try {
+          const fallbackText = offlineAnswer(portfolio, question);
+          acc = '';
+          await simulateStream(fallbackText, ctrl.signal, (tok) => {
+            acc += tok;
+            setMessages((prev) => {
+              const next = prev.slice();
+              next[next.length - 1] = { role: 'model', text: acc, pending: true };
+              return next;
+            });
+          });
+          setMessages((prev) => [...prev.slice(0, -1), { role: 'model', text: acc.trim() }]);
+        } catch {
+          setMessages((prev) => [
+            ...prev.slice(0, -1),
+            { role: 'model', text: offlineAnswer(portfolio, question) },
+          ]);
+        }
+      } else {
+        setMessages((prev) => [...prev.slice(0, -1), { role: 'model', text: acc.trim() }]);
+      }
     } finally {
       clearTimeout(slowTimer);
       setSlow(false);
