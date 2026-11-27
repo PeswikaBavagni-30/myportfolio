@@ -2,7 +2,7 @@
 
 Personal portfolio of an AI/ML & Full-Stack Developer: React + Vite frontend (Vercel) and an Express API (Render) that powers the contact form and **Synapse**, a Gemini-backed assistant that answers questions about the portfolio.
 
-Live: https://port-folio-frontend-one.vercel.app/
+Live: https://portfolio-seven-flax-i317u5s0ec.vercel.app/
 
 ## Structure
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Award, Briefcase, Code2, Command, ExternalLink, Github,
-  Menu, Moon, Rocket, Sun, Trophy, X,
+  ArrowRight, ArrowUpRight, Award, Briefcase, Code2, Command, Download, ExternalLink, Github,
+  Menu, Rocket, Trophy, X,
 } from 'lucide-react';
 import { inject } from '@vercel/analytics';
 import Assistant from './Assistant.jsx';
@@ -47,29 +47,17 @@ function SectionHead({ label, title, children }) {
   );
 }
 
-function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      localStorage.removeItem('theme'); // purge old template theme
-      const saved = localStorage.getItem('portfolio-theme');
-      if (saved === 'dark' || saved === 'light') return saved;
-    } catch { /* ignore */ }
-    return 'light';
-  });
+// Dark theme only
+function useDarkTheme() {
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#09090b' : '#ffffff');
-  }, [theme]);
-  const toggle = () => setTheme((t) => {
-    const next = t === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('portfolio-theme', next); } catch { /* ignore */ }
-    return next;
-  });
-  return [theme, toggle];
+    document.documentElement.dataset.theme = 'dark';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#09090b');
+    try { localStorage.removeItem('portfolio-theme'); localStorage.removeItem('theme'); } catch { /* ignore */ }
+  }, []);
 }
 
 function App() {
-  const [theme, toggleTheme] = useTheme();
+  useDarkTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState('');
@@ -188,11 +176,10 @@ function App() {
     { id: 'achievements', label: 'Achievements', hint: 'Section', run: () => goTo('achievements') },
     { id: 'contact', label: 'Contact form', hint: 'Page', run: openContact },
     { id: 'email', label: 'Copy email address', hint: 'Action', run: () => navigator.clipboard?.writeText(profile.email) },
-    { id: 'theme', label: 'Toggle dark mode', hint: 'Action', run: toggleTheme },
     { id: 'gh', label: 'Open GitHub', hint: 'Link', run: () => window.open(SOCIALS.github, '_blank', 'noopener') },
     { id: 'li', label: 'Open LinkedIn', hint: 'Link', run: () => window.open(SOCIALS.linkedin, '_blank', 'noopener') },
     ...projects.map((p, i) => ({ id: `p-${i}`, label: p.title, hint: 'Project', run: () => setActiveProject(i) })),
-  ], [goTo, openContact, toggleTheme]);
+  ], [goTo, openContact]);
 
   return (
     <>
@@ -214,11 +201,9 @@ function App() {
             <a className={`btn btn-primary${page === 'contact' ? ' is-current' : ''}`} href={CONTACT_PATH} onClick={contactClick}>Contact</a>
           </nav>
           <div className="header-tools">
+            {profile.resume && <a className="btn btn-secondary btn-sm resume-head" href={profile.resume} {...ext}><Download size={14} /> Resume</a>}
             <button type="button" className="icon-btn kbd-btn" onClick={() => window.dispatchEvent(new Event('open-command-palette'))} aria-label="Open command palette" title="Search (Ctrl+K)">
               <Command size={13} /> K
-            </button>
-            <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Toggle theme">
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
             <button type="button" className="icon-btn menu-btn" onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-nav">
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -244,6 +229,7 @@ function App() {
         <section className="hero" id="top">
           <div className="wrap">
             <div className="hero-content">
+              {profile.image && <img className="hero-photo" src={profile.image} alt={profile.name} width="112" height="112" />}
               <p className="label">{profile.role}</p>
               <h1>{profile.name.split(' ').slice(0, -1).join(' ')} <span>{profile.name.split(' ').at(-1)}</span></h1>
               <p className="hero-lede">{profile.headline}</p>
@@ -251,9 +237,16 @@ function App() {
                 <span className="status-dot" aria-hidden="true" />
                 <span><strong>{profile.currentPosition}</strong> at <strong>{profile.currentCompany}</strong>. {profile.availability}.</span>
               </p>
+              {profile.learning?.length > 0 && (
+                <p className="hero-learning">
+                  <span className="hero-learning-label">Currently exploring</span>
+                  {profile.learning.map((t) => <span key={t} className="learning-chip">{t}</span>)}
+                </p>
+              )}
               <div className="hero-actions">
                 <a className="btn btn-primary" href="#work" onClick={navClick('work')}>See my work <ArrowRight size={17} /></a>
                 <a className="btn btn-secondary" href="#ask" onClick={navClick('ask')}>Ask my assistant</a>
+                {profile.resume && <a className="btn btn-secondary" href={profile.resume} {...ext}><Download size={16} /> Resume</a>}
               </div>
               <Socials className="hero-social" only={['GitHub', 'LinkedIn']} />
             </div>
@@ -293,9 +286,11 @@ function App() {
             </SectionHead>
             <div className="projects">
               {visibleProjects.map((project, index) => (
-                <article key={project.title} className="project reveal" onClick={() => setActiveProject(index)}>
+                <article key={project.title} className={`project reveal${project.featured ? ' project-featured' : ''}`} onClick={() => setActiveProject(index)}>
                   <span className="project-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   <div>
+                    {project.image && <img className="project-img" src={project.image} alt={`${project.title} screenshot`} loading="lazy" />}
+                    {project.featured && <span className="featured-tag">Featured</span>}
                     <div className="project-top">
                       <h3>{project.title}</h3>
                       <span className="project-cat">{project.category}</span>
@@ -426,7 +421,7 @@ function App() {
 
       <footer className="footer">
         <div className="wrap">
-          <span>© {new Date().getFullYear()} {profile.name}</span>
+          <span>© {new Date().getFullYear()} {profile.name} · Updated {__BUILD_DATE__}</span>
           <nav aria-label="Footer">
             <a href={SOCIALS.github} {...ext}>GitHub</a>
             <a href={SOCIALS.linkedin} {...ext}>LinkedIn</a>

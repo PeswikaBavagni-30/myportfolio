@@ -745,3 +745,64 @@ a, button, label, input, textarea { touch-action: manipulation; }
   .cd-text { font-size: 0.9rem; }
   .contact-aside h1 { font-size: 2.1rem; }
 }
+
+/* ==========================================================================
+   Polish pass: hero texture, photo, featured projects, card motion
+   ========================================================================== */
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 80% at 70% 30%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 70% 30%, #000 20%, transparent 75%);
+  opacity: 0.6;
+}
+.hero h1 { font-size: clamp(2.2rem, 5.4vw, 4rem); text-wrap: balance; overflow-wrap: break-word; }
+.hero-photo {
+  width: 112px; height: 112px; border-radius: 50%; object-fit: cover; display: block; margin-bottom: 1.25rem;
+  border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+}
+
+.btn-sm { min-height: 34px; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+@media (max-width: 760px) { .resume-head { display: none; } }
+
+.project { transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.project:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.project:hover h3 { color: var(--accent); }
+.project h3 { transition: color 0.2s; }
+.metric { border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); font-weight: 500; }
+
+.project-featured {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: linear-gradient(180deg, var(--accent-soft), transparent 60%), var(--surface);
+  padding-top: 1.9rem; padding-bottom: 1.8rem;
+}
+.project-featured h3 { font-size: clamp(1.5rem, 2.6vw, 1.85rem); }
+.featured-tag {
+  display: inline-block; margin-bottom: 0.6rem; padding: 0.2rem 0.55rem; border-radius: 999px;
+  font: 500 0.72rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--accent); color: var(--accent-ink);
+}
+.project-img {
+  display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top;
+  border-radius: calc(var(--radius) - 2px); border: 1px solid var(--line); margin-bottom: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project:hover { transform: none; }
+}
+
+.hero-learning { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: 1rem; }
+.hero-learning-label { font: 500 0.78rem/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); margin-right: 0.2rem; }
+.learning-chip {
+  padding: 0.3rem 0.7rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500;
+  color: var(--accent); background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Screenshot sizing: compact, top-anchored preview that zooms slightly on hover */
+.project-img { height: clamp(180px, 30vw, 320px); aspect-ratio: auto; object-position: left top; transition: transform 0.35s ease, box-shadow 0.2s; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6); }
+.project:hover .project-img { transform: scale(1.01); }
+
+.modal-img { display: block; width: 100%; height: auto; margin-top: 1rem; border-radius: 8px; border: 1px solid var(--line); }

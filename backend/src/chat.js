@@ -2,7 +2,7 @@
 //
 // How it works:
 // 1. An LLM writes every answer. Peswika's full portfolio (data.js) is placed in the
-//    system prompt on each request, so the model "knows" him without a vector DB
+//    system prompt on each request, so the model "knows" her without a vector DB
 //    (the data is small enough that retrieval/RAG would add nothing).
 // 2. Answers stream to the browser token by token (Server-Sent Events).
 // 3. Several models are tried in order. Free-tier keys allow ~20 requests per model
@@ -80,9 +80,7 @@ Email: ${p.email} | Phone: ${p.phone}
 Contact page on this site: /contact (the "Get in touch" button opens a short form)
 GitHub: ${s.github} | LinkedIn: ${s.linkedin}
 
-Education: ${experience[0] ? `${experience[0].title}, ${experience[0].org} (${experience[0].period}). ${experience[0].bullets.join(' ')}` : ''}
-
-Past Research Experience: ${experience[1] ? `${experience[1].title}, ${experience[1].org} (${experience[1].period}). ${experience[1].bullets.join(' ')}` : ''}
+${experience.map((e) => `${/B\.?Tech|Degree|University|Institute of Information/i.test(e.title) ? 'Education' : 'Past Research Experience'}: ${e.title}, ${e.org} (${e.period}). ${e.bullets.join(' ')}`).join('\n\n')}
 
 Highlights: ${stats.map((x) => `${x.value} ${x.label}`).join('; ')}
 

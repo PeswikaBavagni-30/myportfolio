@@ -18,7 +18,7 @@ app.use(helmet());
 const allowedOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
-  'https://port-folio-frontend-one.vercel.app',
+  'https://portfolio-seven-flax-i317u5s0ec.vercel.app',
   ...CLIENT_URL.split(',').map((u) => u.trim()).filter(Boolean),
 ];
 // Only this project's Vercel preview deployments (not every *.vercel.app site)

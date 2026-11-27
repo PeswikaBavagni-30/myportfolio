@@ -30,6 +30,7 @@ export default function ProjectModal({ project, index, onClose }) {
         </button>
         <p className="label">{String(index + 1).padStart(2, '0')} · {project.category}</p>
         <h3 id="project-modal-title">{project.title}</h3>
+        {project.image && <img className="modal-img" src={project.image} alt={`${project.title} screenshot`} />}
         <p className="modal-desc">{project.description}</p>
 
         <h4>Results</h4>
