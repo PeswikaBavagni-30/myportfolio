@@ -26,7 +26,7 @@ export const portfolio = {
     about: [
       'I am a Computer Science and Engineering undergraduate at IIIT Kottayam (2024–2028) with a strong foundation in data structures, algorithms, and machine learning.',
       'During my research internship at NIT Warangal, I developed an AI-generated text detection system using DeBERTa-v3, integrating contrastive learning and multi-sample dropout so it holds up on text from AI generators it never saw during training.',
-      'Beyond research, I build practical engineering systems: an offline-first AI Software Engineering Workbench powered by local Ollama models and RAG, full-stack civic platforms like CivicLens, and real-time distributed applications.',
+      'Beyond research, I build production systems: an OpenAI-compatible LLM gateway that verifies the quality of cheaper models before routing traffic to them, SkillNest (a live marketplace with payments, map search and trust ranking), an offline-first AI Software Engineering Workbench powered by local Ollama models and RAG, and full-stack civic platforms like CivicLens.',
     ],
     availability: 'Open to opportunities',
     learning: ['RAG', 'LLMs', 'Agentic AI'],
@@ -46,6 +46,30 @@ export const portfolio = {
   ],
 
   projects: [
+    {
+      category: 'Distributed Systems · LLM Infrastructure',
+      title: 'LLM Gateway: Quality-Verified Routing',
+      featured: true,
+      image: '',
+      live: 'https://llm-gateway-snowy.vercel.app',
+      description:
+        'An OpenAI-compatible LLM gateway that routes every request to the cheapest model that still meets a measured quality bar, across Anthropic, OpenAI, Gemini and local Llama. A sample of live traffic is shadow-evaluated against a reference model by an LLM judge; a route is demoted only when the one-sided 95% upper confidence bound of its score falls below the tenant\'s quality floor, with exponentially decayed statistics and background re-probing so improved models recover. Also ships semantic caching on pgvector (entity guard, freshness TTLs, adaptive per-route thresholds), circuit-breaker failover with fallback chains, per-tenant token-bucket rate limits and budgets in a single atomic Redis Lua script, streaming tool/function calling across providers with PII redacted before egress and restored inside tool-call arguments, data-residency routing with an independent audit log, and cost per business outcome for agent workflows (budgets, loop detection, kill switch). Every dependency has a latency budget, so the gateway degrades instead of blocking.',
+      metrics: ['1.2 ms p50 · 5.6 ms p99 gateway overhead', '87–93% lower cost vs. single-model baseline (benchmark)', '46 tests · Linux benchmark in CI'],
+      tech: ['Python', 'FastAPI', 'Redis', 'PostgreSQL', 'pgvector', 'OpenTelemetry', 'Prometheus', 'Grafana', 'Docker', 'Kubernetes', 'Claude API', 'GitHub Actions'],
+      github: 'https://github.com/PeswikaBavagni-30/llm-gateway',
+    },
+    {
+      category: 'Full Stack · Two-Sided Marketplace (Team Project)',
+      title: 'SkillNest',
+      featured: true,
+      image: '',
+      live: 'https://skillnest-topaz.vercel.app',
+      description:
+        'A marketplace where homemakers and local professionals (cooks, cleaners, tailors, beauticians) earn from their skills and customers book them with trust. Took it to production on Vercel (static React app plus a serverless Express API on one domain) with Supabase Postgres, Auth and Storage. Booking lifecycle as an audited state machine with a unique-index guarantee against double booking; Razorpay payments with server-side amounts, HMAC signature verification, idempotent webhooks and automatic refunds; "Near me" map search with cached OpenStreetMap geocoding and ~1 km location coarsening that also blocks distance triangulation; ranking by a Bayesian average with a lower-confidence-bound penalty and earned trust badges; email confirmation with signed, expiring tokens; email/SMS notifications with cron-driven reminders; and a hybrid assistant (deterministic rules for actions, Claude grounded in live catalog data and platform rules for questions, including Hinglish). Found and fixed security issues, including unauthenticated endpoints that exposed users\' home addresses.',
+      metrics: ['Live, end-to-end tested incl. Razorpay checkout', '52 tests · GitHub Actions CI', '7 SQL migrations · private KYC storage'],
+      tech: ['React', 'Vite', 'Node.js', 'Express', 'PostgreSQL', 'Supabase', 'Razorpay', 'Leaflet', 'Claude API', 'Vercel', 'Jest', 'GitHub Actions'],
+      github: 'https://github.com/PeswikaBavagni-30/SkillNest/tree/skillnest-v2',
+    },
     {
       category: 'Offline AI · Local LLMs & RAG',
       title: 'Offline AI Workbench',
@@ -114,8 +138,9 @@ export const portfolio = {
       'PyTorch', 'Hugging Face', 'BERT', 'DeBERTa', 'Sentence Embeddings', 'RAG', 'Ollama',
       'Supervised Contrastive Learning', 'Scikit-learn', 'Gradient Boosting', 'Random Forest', 'Pandas', 'NumPy',
     ]],
-    ['Web & Backend', ['React', 'FastAPI', 'Node.js', 'Express.js', 'Tailwind CSS', 'REST APIs', 'WebSockets', 'JWT']],
-    ['Data & Tools', ['MongoDB', 'MySQL', 'Git', 'Docker', 'Linux', 'Streamlit', 'Jupyter', 'Google Colab']],
+    ['Web & Backend', ['React', 'FastAPI', 'Node.js', 'Express.js', 'Tailwind CSS', 'REST APIs', 'WebSockets', 'JWT', 'Razorpay', 'Claude API']],
+    ['Data & Infrastructure', ['PostgreSQL', 'pgvector', 'Redis', 'Supabase', 'MongoDB', 'MySQL', 'Docker', 'Kubernetes', 'Vercel']],
+    ['Observability & Tools', ['OpenTelemetry', 'Prometheus', 'Grafana', 'GitHub Actions', 'Jest', 'Pytest', 'Git', 'Linux', 'Streamlit', 'Jupyter']],
     ['Core CS', ['Data Structures & Algorithms', 'OOP', 'Multithreading', 'Unit Testing', 'Operating Systems', 'Computer Networks']],
   ],
 
