@@ -53,12 +53,12 @@ export const portfolio = {
       live: 'https://llm-gateway-snowy.vercel.app',
       description:
         'An OpenAI-compatible LLM gateway that routes every request to the cheapest model that still meets a measured quality bar, across Anthropic, OpenAI, Gemini and local Llama. A sample of live traffic is shadow-evaluated against a reference model by an LLM judge; a route is demoted only when the one-sided 95% upper confidence bound of its score falls below the tenant\'s quality floor, with exponentially decayed statistics and background re-probing so improved models recover. Also ships semantic caching on pgvector (entity guard, freshness TTLs, adaptive per-route thresholds), circuit-breaker failover with fallback chains, per-tenant token-bucket rate limits and budgets in a single atomic Redis Lua script, streaming tool/function calling across providers with PII redacted before egress and restored inside tool-call arguments, data-residency routing with an independent audit log, and cost per business outcome for agent workflows (budgets, loop detection, kill switch). Every dependency has a latency budget, so the gateway degrades instead of blocking.',
-      metrics: ['1.2 ms p50 · 5.6 ms p99 gateway overhead', '87–93% lower cost vs. single-model baseline (benchmark)', '46 tests · Linux benchmark in CI'],
+      metrics: ['1.2 ms p50 · 5.6 ms p99 gateway overhead', '87–93% lower cost vs. single-model baseline', '46 tests · Linux benchmark in CI'],
       tech: ['Python', 'FastAPI', 'Redis', 'PostgreSQL', 'pgvector', 'OpenTelemetry', 'Prometheus', 'Grafana', 'Docker', 'Kubernetes', 'Claude API', 'GitHub Actions'],
       github: 'https://github.com/PeswikaBavagni-30/llm-gateway',
     },
     {
-      category: 'Full Stack · Two-Sided Marketplace (Team Project)',
+      category: 'Full Stack · Two-Sided Marketplace',
       title: 'SkillNest',
       featured: true,
       image: '',
